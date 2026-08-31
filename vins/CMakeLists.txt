@@ -26,6 +26,17 @@ find_package(Ceres REQUIRED)
 
 include_directories(${CERES_INCLUDE_DIRS})
 
+# Detect whether the installed Ceres was built with CUDA support
+include(CheckCXXSourceCompiles)
+set(CMAKE_REQUIRED_INCLUDES ${CERES_INCLUDE_DIRS})
+check_cxx_source_compiles("
+#include <ceres/solver.h>
+int main() { ceres::DenseLinearAlgebraLibraryType t = ceres::CUDA; return (int)t; }
+" CERES_HAS_CUDA)
+if(CERES_HAS_CUDA)
+  add_definitions(-DCERES_HAS_CUDA)
+endif()
+
 # include camera_models
 include_directories("../camera_models/include")
 
